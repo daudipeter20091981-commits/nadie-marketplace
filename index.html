@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#176b54" />
+  <title>NADIE — Shop Dar es Salaam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announcement">Your neighbourhood marketplace <span>•</span> Delivering across Dar es Salaam</div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="NADIE home"><span class="brand-mark">N</span><span>NADIE</span></a>
+    <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products, shops and more" aria-label="Search products" /><kbd>⌘ K</kbd></label>
+    <div class="header-actions">
+      <button class="location-button" id="locationBtn"><span class="pin">⌖</span><span><small>Delivering to</small><strong>Dar es Salaam</strong></span><span class="chevron">⌄</span></button>
+      <button class="icon-button account-button" aria-label="Account">♙</button>
+      <button class="cart-button" id="cartBtn"><span class="cart-icon">♧</span><span class="cart-label">Cart</span><span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </header>
+  <nav class="category-nav" aria-label="Product categories">
+    <button class="nav-category active" data-category="All">All products</button>
+    <button class="nav-category" data-category="Electronics">Electronics</button>
+    <button class="nav-category" data-category="Home & living">Home & living</button>
+    <button class="nav-category" data-category="Fashion">Fashion</button>
+    <button class="nav-category" data-category="Beauty">Beauty</button>
+    <button class="nav-category" data-category="Books & hobbies">Books & hobbies</button>
+    <a href="#seller" class="sell-link">Sell on NADIE <span>↗</span></a>
+  </nav>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> THE MARKETPLACE FOR DAR</div>
+        <h1>Good finds.<br /><em>Right around you.</em></h1>
+        <p>Discover products from local sellers, all in one place. Shop with confidence and get it delivered your way.</p>
+        <a href="#products" class="primary-button">Explore the marketplace <span>→</span></a>
+        <div class="hero-proof"><div class="avatar-stack"><i>J</i><i>A</i><i>M</i></div><span><strong>Local sellers,</strong> one easy checkout</span></div>
+      </div>
+      <div class="hero-art" aria-label="Featured products">
+        <div class="hero-circle"></div>
+        <div class="hero-photo photo-main"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85" alt="Red and white running shoe" /></div>
+        <div class="hero-photo photo-small"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=85" alt="Minimal wristwatch" /></div>
+        <div class="floating-tag"><span class="sparkle">✳</span><span><small>Discover more</small><strong>Shop local today</strong></span></div>
+        <div class="hero-note">A little closer<br />to what you love.</div>
+      </div>
+      <div class="hero-count"><strong>01</strong><span>/</span> 03 <i></i><i></i><i></i></div>
+    </section>
+    <section class="benefits" aria-label="Marketplace benefits">
+      <div><span class="benefit-icon">⌂</span><span><strong>Local sellers</strong><small>Discover shops near you</small></span></div>
+      <div><span class="benefit-icon">↗</span><span><strong>Delivery your way</strong><small>Seller or NADIE courier</small></span></div>
+      <div><span class="benefit-icon">◈</span><span><strong>Easy checkout</strong><small>Secure digital payments</small></span></div>
+      <div><span class="benefit-icon">♡</span><span><strong>Shop with confidence</strong><small>Support when you need it</small></span></div>
+    </section>
+    <section class="products-section" id="products">
+      <div class="section-heading"><div><div class="section-kicker">HANDPICKED FOR YOU</div><h2>Find your next <em>favourite.</em></h2></div><a href="#products" class="view-all">View all products <span>→</span></a></div>
+      <div class="filter-row"><div class="chips" id="chips"><button class="chip selected" data-category="All">Everything</button><button class="chip" data-category="Electronics">Electronics</button><button class="chip" data-category="Home & living">Home & living</button><button class="chip" data-category="Fashion">Fashion</button><button class="chip" data-category="Beauty">Beauty</button><button class="chip" data-category="Books & hobbies">Books & hobbies</button></div><button class="sort-button" id="sortBtn">↕ <span>Sort: Featured</span>⌄</button></div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3>No products found</h3><p>Try a different search or category.</p><button class="text-button" id="clearFilters">Clear filters</button></div>
+      <div class="load-more-wrap"><button class="outline-button" id="loadMore">Explore all products <span>→</span></button></div>
+    </section>
+    <section class="seller-banner" id="seller"><div class="seller-icon">↗</div><div><div class="section-kicker">HAVE SOMETHING TO SELL?</div><h2>Your shop belongs <em>here.</em></h2><p>Meet local buyers and grow your business with NADIE.</p></div><button class="light-button" id="sellerBtn">Start selling <span>→</span></button><div class="banner-orb"></div></section>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">N</span><span>NADIE</span></a><span>Made for Dar es Salaam <b>✳</b></span><span>© 2025 NADIE Marketplace</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="deliveryModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR LOCATION</div><h2>Where should we deliver?</h2><p>Choose your area in Dar es Salaam to find nearby products and delivery options.</p><label class="field-label" for="areaSelect">Your area</label><select id="areaSelect"><option>Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><button class="primary-button modal-submit" id="saveArea">Save delivery area <span>→</span></button></form></dialog>
+  <dialog class="modal" id="cartModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR BAG</div><h2>Your NADIE cart</h2><div id="cartItems" class="cart-items"></div><div class="cart-summary"><span>Subtotal</span><strong id="cartSubtotal">TZS 0</strong></div><fieldset class="delivery-choice"><legend>How would you like it delivered?</legend><label><input type="radio" name="delivery" value="seller" checked /> Seller delivery <small>Cost confirmed by seller</small></label><label><input type="radio" name="delivery" value="courier" /> NADIE courier <small>We’ll show a delivery quote at checkout</small></label></fieldset><button class="primary-button modal-submit" id="checkoutBtn">Continue to checkout <span>→</span></button></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
