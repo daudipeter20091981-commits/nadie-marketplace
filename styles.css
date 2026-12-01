@@ -34,3 +34,4 @@
 .order-meta{margin:8px 0}
 .order-meta strong{white-space:nowrap}
 @media(max-width:620px){.checkout-layout{grid-template-columns:1fr;gap:15px}.checkout-total{order:-1}.modal-wide{padding:24px 18px}.summary-item span{max-width:none}}
+.seller-listings-title{font:700 14px var(--display);margin:25px 0 8px}.seller-listings{max-height:220px;overflow:auto}.seller-listing{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:11px}.seller-listing strong,.seller-listing small{display:block}.seller-listing small{color:var(--muted);margin-top:4px;font-size:10px}
