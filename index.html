@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#176b54" />
-  <title>NADIE — Shop Dar es Salaam</title>
+  <title>NADIE DAR ES MARKETPLACE — Shop Dar es Salaam</title>
+  <meta name="application-name" content="NADIE DAR ES MARKETPLACE" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,7 +14,7 @@
 <body>
   <div class="announcement">Your neighbourhood marketplace <span>•</span> Delivering across Dar es Salaam</div>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="NADIE home"><span class="brand-mark">N</span><span>NADIE</span></a>
+    <a class="brand" href="#top" aria-label="NADIE DAR ES MARKETPLACE home"><span class="brand-mark">N</span><span class="brand-copy"><span>NADIE</span><small>DAR ES MARKETPLACE</small></span></a>
     <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products, shops and more" aria-label="Search products" /><kbd>⌘ K</kbd></label>
     <div class="header-actions">
       <button class="location-button" id="locationBtn"><span class="pin">⌖</span><span><small>Delivering to</small><strong>Dar es Salaam</strong></span><span class="chevron">⌄</span></button>
@@ -56,13 +57,14 @@
     </section>
     <section class="products-section" id="products">
       <div class="section-heading"><div><div class="section-kicker">HANDPICKED FOR YOU</div><h2>Find your next <em>favourite.</em></h2></div><a href="#products" class="view-all">View all products <span>→</span></a></div>
+      <div class="marketplace-data-status" id="connectionStatus" role="status">Supabase connection not configured</div>
       <div class="filter-row"><div class="chips" id="chips"><button class="chip selected" data-category="All">Everything</button><button class="chip" data-category="Electronics">Electronics</button><button class="chip" data-category="Home & living">Home & living</button><button class="chip" data-category="Fashion">Fashion</button><button class="chip" data-category="Beauty">Beauty</button><button class="chip" data-category="Books & hobbies">Books & hobbies</button></div><button class="sort-button" id="sortBtn">↕ <span>Sort: Featured</span>⌄</button></div>
       <div class="product-grid" id="productGrid"></div>
       <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3>No products found</h3><p>Try a different search or category.</p><button class="text-button" id="clearFilters">Clear filters</button></div>
       <div class="load-more-wrap"><button class="outline-button" id="loadMore">Explore all products <span>→</span></button></div>
     </section>
     <section class="seller-banner" id="seller"><div class="seller-icon">↗</div><div><div class="section-kicker">HAVE SOMETHING TO SELL?</div><h2>Your shop belongs <em>here.</em></h2><p>Meet local buyers and grow your business with NADIE.</p></div><button class="light-button" id="sellerBtn">Start selling <span>→</span></button><div class="banner-orb"></div></section>
-    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">N</span><span>NADIE</span></a><span>Made for Dar es Salaam <b>✳</b></span><span>© 2025 NADIE Marketplace</span></footer>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">N</span><span>NADIE</span></a><span>Made for Dar es Salaam <b>✳</b></span><span>© 2026 NADIE DAR ES MARKETPLACE</span></footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog class="modal" id="deliveryModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR LOCATION</div><h2>Where should we deliver?</h2><p>Choose your area in Dar es Salaam to find nearby products and delivery options.</p><label class="field-label" for="areaSelect">Your area</label><select id="areaSelect"><option>Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><button class="primary-button modal-submit" id="saveArea">Save delivery area <span>→</span></button></form></dialog>
@@ -70,6 +72,7 @@
   <dialog class="modal modal-wide" id="checkoutModal"><form id="checkoutForm"><button class="modal-close" type="button" data-close="checkoutModal" aria-label="Close">×</button><div class="section-kicker">DEMO CHECKOUT</div><h2>Review your order</h2><div class="demo-notice"><strong>TEST MODE</strong><span>This preview does not charge money or contact a courier. Use test details only. Never enter a PIN, OTP, or payment password.</span></div><div class="checkout-layout"><div class="checkout-fields"><h3>Delivery details</h3><label class="field-label" for="customerName">Name</label><input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Test customer" /><label class="field-label" for="customerPhone">Mobile money number (test only)</label><input id="customerPhone" name="customerPhone" inputmode="tel" autocomplete="off" required maxlength="20" placeholder="07XX XXX XXX" /><p class="field-hint">This number stays in this form and is not sent or saved.</p><label class="field-label" for="deliveryArea">Delivery area</label><select id="deliveryArea" required><option value="">Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><label class="field-label" for="deliveryAddress">Street or pickup details</label><input id="deliveryAddress" name="deliveryAddress" autocomplete="off" required maxlength="140" placeholder="Use a test address" /><h3 class="payment-heading">Demo payment method</h3><select id="paymentMethod" required><option value="">Choose a method</option><option>M-Pesa (simulation)</option><option>Tigo Pesa (simulation)</option><option>Airtel Money (simulation)</option><option>HaloPesa (simulation)</option></select><p class="field-hint">No provider is contacted and no money moves.</p></div><aside class="checkout-total"><h3>Order summary</h3><div id="checkoutItems"></div><div class="total-line"><span>Subtotal</span><strong id="checkoutSubtotal"></strong></div><div class="total-line"><span id="deliveryLabel">Delivery</span><strong id="deliveryFee"></strong></div><div class="total-line grand-total"><span>Total</span><strong id="checkoutTotal"></strong></div><button class="primary-button modal-submit" type="submit">Place demo order <span>→</span></button></aside></div></form></dialog>
   <dialog class="modal" id="confirmationModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="confirmation-mark">✓</div><div class="section-kicker">DEMO ORDER CREATED</div><h2>Thanks, your preview order is ready.</h2><p id="confirmationDetails"></p><div class="confirmation-reference" id="confirmationReference"></div><p class="field-hint">This is a local simulation only. No payment was taken and no rider was booked.</p><button class="primary-button modal-submit" id="finishOrder">Done <span>→</span></button></form></dialog>
   <dialog class="modal" id="ordersModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR NADIE ACCOUNT</div><h2>Demo order history</h2><div id="orderHistory" class="order-history"></div></form></dialog>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
