@@ -35,6 +35,13 @@ function readSellerListings() {
 
 let sellerListings = readSellerListings();
 const products = [...sampleProducts, ...sellerListings];
+let sharedListings = [];
+
+const backendConfig = window.NADIE_SUPABASE_CONFIG || {};
+let supabaseClient = null;
+let currentUser = null;
+let isFounder = false;
+let cloudOrders = [];
 
 const DELIVERY_ESTIMATES = { Ilala: 3000, Kinondoni: 4000, Ubungo: 5000, Temeke: 5000, Kawe: 5000, Mikocheni: 4000, Masaki: 6000, 'Other area': 6000 };
 const ORDER_STORAGE_KEY = 'nadie-demo-orders-v1';
@@ -56,7 +63,10 @@ function render() {
     (selectedCategory === 'All' || p.category === selectedCategory) &&
     `${p.name} ${p.shop} ${p.category}`.toLowerCase().includes(query.toLowerCase())
   );
-  grid.innerHTML = filtered.map(p => `<article class="product-card"><div class="product-image"><img src="${imageUrl(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="product-badge">${escapeHtml(p.badge)}</span><button class="heart-button ${favorites.has(String(p.id)) ? 'liked' : ''}" data-fav="${escapeHtml(p.id)}" aria-label="${favorites.has(String(p.id)) ? 'Remove from' : 'Add to'} favourites">${favorites.has(String(p.id)) ? '♥' : '♡'}</button></div><div class="product-info"><div class="seller-name">${escapeHtml(p.shop)}<span class="verified">✓</span></div><h3 class="product-name">${escapeHtml(p.name)}</h3><div class="product-rating"><b>${p.rating === '—' ? '' : `★ ${escapeHtml(p.rating)}`}</b> ${p.reviews ? `&nbsp;(${p.reviews} reviews)` : '<span>New sample listing</span>'}</div><div class="price-row"><div><span class="price">${money(p.price)}</span>${p.old ? `<span class="old-price">${money(p.old)}</span>` : ''}</div><button class="add-button" data-add="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to cart">+</button></div></div></article>`).join('');
+  grid.innerHTML = filtered.map(p => {
+    const previewOnly = Boolean(supabaseClient && !p.sellerId);
+    return `<article class="product-card"><div class="product-image"><img src="${imageUrl(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="product-badge">${escapeHtml(previewOnly ? 'SAMPLE PREVIEW' : p.badge)}</span><button class="heart-button ${favorites.has(String(p.id)) ? 'liked' : ''}" data-fav="${escapeHtml(p.id)}" aria-label="${favorites.has(String(p.id)) ? 'Remove from' : 'Add to'} favourites">${favorites.has(String(p.id)) ? '♥' : '♡'}</button></div><div class="product-info"><div class="seller-name">${escapeHtml(p.shop)}<span class="verified">✓</span></div><h3 class="product-name">${escapeHtml(p.name)}</h3><div class="product-rating"><b>${p.rating === '—' ? '' : `★ ${escapeHtml(p.rating)}`}</b> ${p.reviews ? `&nbsp;(${p.reviews} reviews)` : '<span>New seller listing</span>'}</div><div class="price-row"><div><span class="price">${money(p.price)}</span>${p.old ? `<span class="old-price">${money(p.old)}</span>` : ''}</div><button class="add-button" data-add="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to cart" ${previewOnly ? 'disabled title="Preview item"' : ''}>+</button></div></div></article>`;
+  }).join('');
   empty.hidden = filtered.length > 0;
   grid.hidden = filtered.length === 0;
   document.querySelectorAll('[data-category]').forEach(b => b.classList.toggle('selected', b.dataset.category === selectedCategory));
@@ -91,6 +101,279 @@ function toast(message) {
   toastTimer = setTimeout(() => target.classList.remove('show'), 2300);
 }
 
+function updateAccountView() {
+  const signedIn = Boolean(currentUser);
+  document.querySelector('#authSignedOut').hidden = signedIn || !supabaseClient;
+  document.querySelector('#authSignedIn').hidden = !signedIn;
+  document.querySelector('#authUnavailable').hidden = Boolean(supabaseClient);
+  document.querySelector('#viewLocalOrdersBtn').hidden = Boolean(supabaseClient && signedIn);
+  document.querySelector('#founderBtn').hidden = !isFounder;
+  document.querySelector('#accountStatus').textContent = signedIn
+    ? isFounder
+      ? 'Founder and admin access is recognized for this account. Marketplace ownership controls are enforced by the database.'
+      : 'You are signed in. Your shared listings and orders are linked to this account.'
+    : supabaseClient
+      ? 'Sign in to publish shared listings and view orders across devices.'
+      : 'Shared accounts need project setup. Demo listings and orders stay on this device.';
+  document.querySelector('#signedInEmail').textContent = currentUser?.email || 'Signed in';
+  document.querySelector('#ordersHeading').textContent = supabaseClient && signedIn ? 'Your order history' : 'Demo order history';
+  document.querySelector('#orderConsentRow').hidden = !supabaseClient;
+  document.querySelector('#orderConsent').required = Boolean(supabaseClient);
+  document.querySelector('#checkoutModal .section-kicker').textContent = supabaseClient ? 'ORDER REQUEST' : 'DEMO CHECKOUT';
+  document.querySelector('#checkoutForm button[type="submit"]').innerHTML = supabaseClient
+    ? 'Place order request <span>→</span>'
+    : 'Place demo order <span>→</span>';
+  document.querySelector('#checkoutModal h2').textContent = supabaseClient ? 'Send an order request' : 'Review your order';
+  document.querySelector('#checkoutModal .demo-notice strong').textContent = supabaseClient ? 'UNPAID ORDER' : 'TEST MODE';
+  document.querySelector('#checkoutModal .demo-notice span').textContent = supabaseClient
+    ? 'Your order and delivery details will be shared with NADIE and its relevant seller. This app does not take payment or book a courier.'
+    : 'This preview does not take payment or book a courier. Use test details only. Never enter a PIN, OTP, or payment password.';
+  document.querySelector('#customerPhone + .field-hint').textContent = supabaseClient
+    ? 'This number will be shared with NADIE and the relevant seller for this order.'
+    : 'In demo mode, this number stays in the form and is not sent or saved.';
+  document.querySelector('#deliveryAddress').placeholder = supabaseClient ? 'Enter delivery or pickup details' : 'Use a test address';
+  document.querySelector('#confirmationModal .section-kicker').textContent = supabaseClient ? 'ORDER REQUEST CREATED' : 'DEMO ORDER CREATED';
+  document.querySelector('#confirmationModal h2').textContent = supabaseClient ? 'Your order request is saved.' : 'Thanks, your preview order is ready.';
+  document.querySelector('#confirmationModal .field-hint').textContent = supabaseClient
+    ? 'This order is awaiting payment. No payment was taken and no rider was booked.'
+    : 'This is a local simulation only. No payment was taken and no rider was booked.';
+}
+
+function setConnectionStatus(message) {
+  document.querySelector('#connectionStatus').textContent = message;
+}
+
+function mapSharedProduct(row) {
+  return {
+    id: row.id,
+    sellerId: row.seller_id,
+    name: row.name,
+    shop: row.shop_name,
+    category: row.category,
+    price: Number(row.price_tzs),
+    stock: Number(row.stock_quantity),
+    image: row.image_key,
+    badge: 'LOCAL SELLER',
+    rating: '—',
+    reviews: 0
+  };
+}
+
+async function loadSharedProducts() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient
+    .from('marketplace_products')
+    .select('id,seller_id,name,shop_name,category,price_tzs,stock_quantity,image_key,status')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+  if (error) {
+    setConnectionStatus('Cloud setup is incomplete · showing sample and device-only listings');
+    return;
+  }
+  sharedListings = (data || []).map(mapSharedProduct);
+  sellerListings = sharedListings.filter(item => item.sellerId === currentUser?.id);
+  products.splice(0, products.length, ...sampleProducts, ...sharedListings);
+  setConnectionStatus(currentUser
+    ? 'Shared marketplace connected · signed in'
+    : 'Shared products connected · sign in to sell or view orders');
+  render();
+}
+
+async function loadCloudOrders() {
+  if (!supabaseClient || !currentUser) {
+    cloudOrders = [];
+    return;
+  }
+  const { data: rows, error } = await supabaseClient
+    .from('marketplace_orders')
+    .select('id,reference,created_at,delivery_area,delivery_method,total_tzs,status,payment_status')
+    .order('created_at', { ascending: false })
+    .limit(20);
+  if (error) {
+    cloudOrders = [];
+    toast('Could not load shared orders. Check the database setup.');
+    return;
+  }
+  const ids = (rows || []).map(order => order.id);
+  let itemsByOrder = {};
+  if (ids.length) {
+    const { data: itemRows, error: itemError } = await supabaseClient
+      .from('marketplace_order_items')
+      .select('order_id,product_name,quantity')
+      .in('order_id', ids);
+    if (itemError) {
+      toast('Could not load order items. Check the database policies.');
+      return;
+    }
+    itemsByOrder = (itemRows || []).reduce((result, item) => {
+      (result[item.order_id] ||= []).push({ name: item.product_name, quantity: item.quantity });
+      return result;
+    }, {});
+  }
+  cloudOrders = (rows || []).map(order => ({
+    reference: order.reference,
+    createdAt: order.created_at,
+    items: itemsByOrder[order.id] || [],
+    area: order.delivery_area,
+    delivery: order.delivery_method,
+    total: Number(order.total_tzs),
+    status: order.payment_status === 'paid' ? order.status.toUpperCase() : 'AWAITING PAYMENT · NOT PAID'
+  }));
+}
+
+async function refreshFounderStatus() {
+  isFounder = false;
+  if (!supabaseClient || !currentUser) return;
+  const { data, error } = await supabaseClient.rpc('marketplace_is_founder');
+  isFounder = !error && data === true;
+}
+
+async function initializeSupabase() {
+  if (backendConfig.url && backendConfig.anonKey) {
+    if (!window.supabase?.createClient) {
+      await new Promise(resolve => {
+        const sdk = document.createElement('script');
+        sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        sdk.onload = resolve;
+        sdk.onerror = resolve;
+        document.head.append(sdk);
+      });
+    }
+    if (window.supabase?.createClient) {
+      supabaseClient = window.supabase.createClient(backendConfig.url, backendConfig.anonKey);
+    }
+  }
+  updateAccountView();
+  if (!supabaseClient) {
+    setConnectionStatus('Prototype mode · listings and demo orders stay in this browser');
+    return;
+  }
+  setConnectionStatus('Connecting to the shared marketplace…');
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    setConnectionStatus('Could not connect to accounts · check Supabase settings');
+  }
+  currentUser = data?.session?.user || null;
+  await refreshFounderStatus();
+  updateAccountView();
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    window.setTimeout(async () => {
+      await refreshFounderStatus();
+      updateAccountView();
+      await loadSharedProducts();
+      await loadCloudOrders();
+    }, 0);
+  });
+  await loadSharedProducts();
+  await loadCloudOrders();
+}
+
+document.querySelector('#authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    toast('Shared account setup is not ready yet');
+    return;
+  }
+  const email = document.querySelector('#authEmail').value.trim();
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
+  });
+  document.querySelector('#accountStatus').textContent = error
+    ? 'Sign-in link could not be sent. Check the email and Supabase Auth settings.'
+    : 'Check your email for the one-time sign-in link.';
+});
+
+document.querySelector('#signOutBtn').addEventListener('click', async () => {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) toast('Could not sign out. Try again.');
+  else {
+    currentUser = null;
+    isFounder = false;
+    cloudOrders = [];
+    sellerListings = [];
+    products.splice(0, products.length, ...sampleProducts, ...sharedListings);
+    updateAccountView();
+    render();
+    document.querySelector('#accountModal').close();
+  }
+});
+
+document.querySelector('#viewOrdersBtn').addEventListener('click', async () => {
+  await loadCloudOrders();
+  renderOrders();
+  document.querySelector('#accountModal').close();
+  document.querySelector('#ordersModal').showModal();
+});
+
+document.querySelector('#viewLocalOrdersBtn').addEventListener('click', () => {
+  renderOrders();
+  document.querySelector('#accountModal').close();
+  document.querySelector('#ordersModal').showModal();
+});
+
+async function loadFounderControls() {
+  if (!supabaseClient || !currentUser || !isFounder) {
+    toast('Founder access is required');
+    return;
+  }
+  const [{ data: sellers, error: sellerError }, { data: listings, error: listingError }] = await Promise.all([
+    supabaseClient.from('marketplace_seller_profiles').select('user_id,shop_name,status').order('created_at', { ascending: false }),
+    supabaseClient.from('marketplace_products').select('id,seller_id,shop_name,name,status').neq('status', 'removed').order('created_at', { ascending: false })
+  ]);
+  if (sellerError || listingError) {
+    toast('Could not load founder controls. Check the RLS migration.');
+    return;
+  }
+  document.querySelector('#founderSellers').innerHTML = (sellers || []).length
+    ? sellers.map(seller => `<div class="seller-listing"><span><strong>${escapeHtml(seller.shop_name)}</strong><small>${escapeHtml(seller.user_id)}</small></span><button class="text-button" data-seller-id="${escapeHtml(seller.user_id)}" data-next-status="${seller.status === 'active' ? 'suspended' : 'active'}">${seller.status === 'active' ? 'Suspend' : 'Activate'}</button></div>`).join('')
+    : '<div class="cart-empty">No seller accounts yet.</div>';
+  document.querySelector('#founderProducts').innerHTML = (listings || []).length
+    ? listings.map(item => `<div class="seller-listing"><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.shop_name)} · ${escapeHtml(item.status)}</small></span><button class="text-button" data-product-id="${escapeHtml(item.id)}" data-next-status="${item.status === 'active' ? 'hidden' : 'active'}">${item.status === 'active' ? 'Hide' : 'Show'}</button></div>`).join('')
+    : '<div class="cart-empty">No listings yet.</div>';
+}
+
+document.querySelector('#founderBtn').addEventListener('click', async () => {
+  document.querySelector('#founderModal').showModal();
+  await loadFounderControls();
+});
+document.querySelector('#refreshFounderControls').addEventListener('click', loadFounderControls);
+document.querySelector('#founderSellers').addEventListener('click', async event => {
+  const button = event.target.closest('[data-seller-id]');
+  if (!button) return;
+  const { error } = await supabaseClient.rpc('marketplace_set_seller_status', {
+    p_user_id: button.dataset.sellerId,
+    p_status: button.dataset.nextStatus
+  });
+  if (error) {
+    toast('Could not update seller status');
+    return;
+  }
+  await loadFounderControls();
+  await loadSharedProducts();
+  toast('Seller status updated');
+});
+document.querySelector('#founderProducts').addEventListener('click', async event => {
+  const button = event.target.closest('[data-product-id]');
+  if (!button) return;
+  const { error } = await supabaseClient.from('marketplace_products')
+    .update({ status: button.dataset.nextStatus }).eq('id', button.dataset.productId);
+  if (error) {
+    toast('Could not update listing');
+    return;
+  }
+  await loadFounderControls();
+  await loadSharedProducts();
+  toast('Listing status updated');
+});
+
+document.querySelector('#accountBtn').addEventListener('click', () => {
+  updateAccountView();
+  document.querySelector('#accountModal').showModal();
+});
+
 document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
   selectedCategory = button.dataset.category;
   document.querySelectorAll('.nav-category').forEach(item => item.classList.toggle('active', item.dataset.category === selectedCategory));
@@ -107,6 +390,15 @@ grid.addEventListener('click', event => {
   const fav = event.target.closest('[data-fav]');
   if (add) {
     const id = add.dataset.add;
+    const product = products.find(item => String(item.id) === id);
+    if (supabaseClient && product && !product.sellerId) {
+      toast('Sample items are previews. Add a shared seller listing to order.');
+      return;
+    }
+    if (product?.sellerId && Number(product.stock) <= 0) {
+      toast('This seller is out of stock');
+      return;
+    }
     cart[id] = (cart[id] || 0) + 1;
     updateCart();
     toast('Added to your NADIE cart');
@@ -192,6 +484,12 @@ document.querySelector('#checkoutBtn').addEventListener('click', event => {
     toast('Add a product before checkout');
     return;
   }
+  if (supabaseClient && !currentUser) {
+    document.querySelector('#cartModal').close();
+    document.querySelector('#accountModal').showModal();
+    toast('Sign in before creating a shared order');
+    return;
+  }
   document.querySelector('#cartModal').close();
   document.querySelector('#checkoutForm').reset();
   document.querySelector('#deliveryArea').value = document.querySelector('#areaSelect').value === 'Choose an area' ? '' : document.querySelector('#areaSelect').value;
@@ -223,11 +521,11 @@ function saveOrder(order) {
 
 function renderOrders() {
   const target = document.querySelector('#orderHistory');
-  const orders = readOrders();
-  target.innerHTML = orders.length ? orders.map(order => `<article class="order-card"><div><strong>${escapeHtml(order.reference)}</strong><span>${escapeHtml(new Date(order.createdAt).toLocaleString())}</span></div><p>${(Array.isArray(order.items) ? order.items : []).map(item => `${escapeHtml(item.name)} × ${Number(item.quantity) || 0}`).join(', ')}</p><div class="order-meta"><span>${order.delivery === 'courier' ? `NADIE courier · ${escapeHtml(order.area)}` : 'Seller delivery'}</span><strong>${money(order.total)}${order.delivery === 'seller' ? ' + delivery' : ''}</strong></div><small>DEMO · ${escapeHtml(order.status)}</small></article>`).join('') : '<div class="cart-empty">No demo orders yet. Your completed test orders will appear here.</div>';
+  const orders = [...cloudOrders, ...readOrders()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  target.innerHTML = orders.length ? orders.map(order => `<article class="order-card"><div><strong>${escapeHtml(order.reference)}</strong><span>${escapeHtml(new Date(order.createdAt).toLocaleString())}</span></div><p>${(Array.isArray(order.items) ? order.items : []).map(item => `${escapeHtml(item.name)} × ${Number(item.quantity) || 0}`).join(', ')}</p><div class="order-meta"><span>${order.delivery === 'courier' ? `NADIE courier · ${escapeHtml(order.area)}` : 'Seller delivery'}</span><strong>${money(order.total)}${order.delivery === 'seller' ? ' + delivery' : ''}</strong></div><small>${cloudOrders.includes(order) ? '' : 'DEMO · '}${escapeHtml(order.status)}</small></article>`).join('') : '<div class="cart-empty">No orders yet. Completed orders will appear here.</div>';
 }
 
-document.querySelector('#checkoutForm').addEventListener('submit', event => {
+document.querySelector('#checkoutForm').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
@@ -238,6 +536,54 @@ document.querySelector('#checkoutForm').addEventListener('submit', event => {
   }
   const delivery = selectedDelivery();
   const area = document.querySelector('#deliveryArea').value;
+  const checkoutEntries = cartEntries();
+  if (supabaseClient) {
+    if (!currentUser) {
+      document.querySelector('#checkoutModal').close();
+      document.querySelector('#accountModal').showModal();
+      toast('Sign in before creating a shared order');
+      return;
+    }
+    if (!document.querySelector('#orderConsent').checked) {
+      toast('Please agree to share delivery details for this order');
+      return;
+    }
+    if (checkoutEntries.some(({ product }) => !product.sellerId)) {
+      toast('Sample products are previews. Add a shared seller listing to place an order.');
+      return;
+    }
+    const { data, error } = await supabaseClient.rpc('place_marketplace_order', {
+      p_customer_name: document.querySelector('#customerName').value.trim(),
+      p_customer_phone: document.querySelector('#customerPhone').value.trim(),
+      p_delivery_area: area,
+      p_delivery_address: document.querySelector('#deliveryAddress').value.trim(),
+      p_delivery_method: delivery,
+      p_items: checkoutEntries.map(({ product, quantity }) => ({ product_id: product.id, quantity }))
+    });
+    if (error) {
+      toast(error.message || 'Could not create order. Check the shared marketplace setup.');
+      return;
+    }
+    const sharedOrder = {
+      reference: data.reference,
+      createdAt: data.created_at,
+      items: checkoutEntries.map(({ product, quantity }) => ({ name: product.name, quantity, unitPrice: product.price })),
+      area,
+      delivery,
+      total: Number(data.total_tzs),
+      status: 'AWAITING PAYMENT · NOT PAID'
+    };
+    cloudOrders = [sharedOrder, ...cloudOrders];
+    cart = {};
+    updateCart();
+    document.querySelector('#checkoutModal').close();
+    document.querySelector('#confirmationDetails').textContent = `Order request saved as unpaid. Estimated total ${money(sharedOrder.total)}. ${delivery === 'courier' ? `Courier fee estimate: ${money(Number(data.delivery_fee_tzs))} for ${area}.` : 'Seller delivery cost will be confirmed separately.'} No payment was taken.`;
+    document.querySelector('#confirmationReference').textContent = sharedOrder.reference;
+    document.querySelector('#confirmationModal').showModal();
+    await loadSharedProducts();
+    await loadCloudOrders();
+    return;
+  }
   const courierFee = delivery === 'courier' ? (DELIVERY_ESTIMATES[area] || 6000) : 0;
   const order = {
     reference: `ND-${Date.now().toString(36).toUpperCase()}`,
@@ -264,11 +610,6 @@ document.querySelector('#finishOrder').addEventListener('click', () => {
   document.querySelector('#ordersModal').showModal();
 });
 
-document.querySelector('#accountBtn').addEventListener('click', () => {
-  renderOrders();
-  document.querySelector('#ordersModal').showModal();
-});
-
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
   document.querySelector(`#${button.dataset.close}`).close();
 }));
@@ -287,18 +628,66 @@ function renderSellerListings() {
 }
 
 document.querySelector('#sellerBtn').addEventListener('click', () => {
+  if (supabaseClient && !currentUser) {
+    document.querySelector('#accountModal').showModal();
+    toast('Sign in to create a shared seller listing');
+    return;
+  }
+  const sellerNotice = document.querySelector('#sellerModal .demo-notice');
+  sellerNotice.querySelector('strong').textContent = supabaseClient ? 'SHARED MARKETPLACE' : 'LOCAL PREVIEW';
+  sellerNotice.querySelector('span').textContent = supabaseClient
+    ? 'Listings will be shared publicly and linked to your signed-in seller account.'
+    : 'Listings are saved only in this browser. No shared account or seller database is connected yet.';
   renderSellerListings();
   document.querySelector('#sellerModal').showModal();
 });
 
-document.querySelector('#sellerForm').addEventListener('submit', event => {
+document.querySelector('#sellerForm').addEventListener('submit', async event => {
   event.preventDefault();
+  const form = event.currentTarget;
   const shop = document.querySelector('#sellerShop').value.trim();
   const name = document.querySelector('#listingName').value.trim();
   const category = document.querySelector('#listingCategory').value;
   const price = Number(document.querySelector('#listingPrice').value);
-  if (!shop || !name || !VALID_CATEGORIES.has(category) || !Number.isInteger(price) || price < 1000 || price > 100000000) {
+  const stock = Number(document.querySelector('#listingStock').value);
+  if (!shop || shop.length > 60 || !name || name.length > 70 || !VALID_CATEGORIES.has(category) || !Number.isInteger(price) || price < 1000 || price > 100000000 || !Number.isInteger(stock) || stock < 0 || stock > 100000) {
     toast('Check the shop, product and price details');
+    return;
+  }
+  if (supabaseClient) {
+    if (!currentUser) {
+      document.querySelector('#sellerModal').close();
+      document.querySelector('#accountModal').showModal();
+      toast('Sign in to create a shared seller listing');
+      return;
+    }
+    const { error: profileError } = await supabaseClient.rpc('save_marketplace_seller_profile', { p_shop_name: shop });
+    if (profileError) {
+      toast('Could not save the seller profile. Check the Supabase migration.');
+      return;
+    }
+    const { data, error } = await supabaseClient.from('marketplace_products').insert({
+      seller_id: currentUser.id,
+      shop_name: shop,
+      name,
+      category,
+      price_tzs: price,
+      image_key: CATEGORY_IMAGES[category],
+      stock_quantity: stock
+    }).select('id,seller_id,name,shop_name,category,price_tzs,stock_quantity,image_key,status').single();
+    if (error) {
+      toast('Could not publish listing. Check seller permissions and database setup.');
+      return;
+    }
+    const listing = mapSharedProduct(data);
+    sharedListings = [listing, ...sharedListings];
+    sellerListings = [listing, ...sellerListings];
+    products.splice(0, products.length, ...sampleProducts, ...sharedListings);
+    render();
+    renderSellerListings();
+    form.reset();
+    setConnectionStatus('Shared marketplace connected · listing published');
+    toast('Listing shared with the marketplace');
     return;
   }
   const listing = {
@@ -307,6 +696,7 @@ document.querySelector('#sellerForm').addEventListener('submit', event => {
     shop,
     category,
     price,
+    stock,
     image: CATEGORY_IMAGES[category],
     badge: 'DEMO LISTING',
     rating: '—',
@@ -317,14 +707,29 @@ document.querySelector('#sellerForm').addEventListener('submit', event => {
   saveSellerListings();
   render();
   renderSellerListings();
-  event.currentTarget.reset();
+  form.reset();
   toast('Sample listing added to the marketplace');
 });
 
-document.querySelector('#sellerListings').addEventListener('click', event => {
+document.querySelector('#sellerListings').addEventListener('click', async event => {
   const button = event.target.closest('[data-remove-listing]');
   if (!button) return;
   const id = button.dataset.removeListing;
+  if (supabaseClient) {
+    const { error } = await supabaseClient.from('marketplace_products').update({ status: 'removed' }).eq('id', id);
+    if (error) {
+      toast('Could not remove listing. Check seller permissions.');
+      return;
+    }
+    sharedListings = sharedListings.filter(item => String(item.id) !== String(id));
+    sellerListings = sellerListings.filter(item => String(item.id) !== String(id));
+    products.splice(0, products.length, ...sampleProducts, ...sharedListings);
+    updateCart();
+    render();
+    renderSellerListings();
+    toast('Shared listing removed');
+    return;
+  }
   sellerListings = sellerListings.filter(item => item.id !== id);
   const productIndex = products.findIndex(item => item.id === id);
   if (productIndex !== -1) products.splice(productIndex, 1);
@@ -343,3 +748,4 @@ document.addEventListener('keydown', event => {
 });
 
 render();
+initializeSupabase();
