@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#176b54" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>NADIE DAR ES MARKETPLACE</title>
   <meta name="description" content="Dar es Salaam marketplace prototype." />
   <meta name="application-name" content="NADIE DAR ES MARKETPLACE" />
@@ -21,6 +23,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pwa.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/nadie-192.png" />
+  <link rel="apple-touch-icon" href="icons/nadie-192.png" />
 </head>
 <body>
   <div class="announcement">Your neighbourhood marketplace <span>•</span> Delivering across Dar es Salaam</div>
@@ -41,6 +47,7 @@
     <button class="nav-category" data-category="Fashion">Fashion</button>
     <button class="nav-category" data-category="Beauty">Beauty</button>
     <button class="nav-category" data-category="Books & hobbies">Books & hobbies</button>
+    <button class="install-app-button" id="installAppBtn" type="button" hidden>Install NADIE</button>
     <a href="#seller" class="sell-link">Sell on NADIE <span>↗</span></a>
   </nav>
   <main id="top">
@@ -89,5 +96,6 @@
   <dialog class="modal modal-wide" id="sellerModal"><form id="sellerForm"><button class="modal-close" type="button" data-close="sellerModal" aria-label="Close">×</button><div class="section-kicker">SELLER STUDIO</div><h2>Create a listing</h2><div class="demo-notice"><strong>PREVIEW MODE</strong><span>Until Supabase setup is complete, listings stay in this browser. Shared listings require a signed-in seller account.</span></div><div class="checkout-fields"><label class="field-label" for="sellerShop">Shop name</label><input id="sellerShop" required maxlength="60" placeholder="e.g. Kariakoo Crafts" /><label class="field-label" for="listingName">Product name</label><input id="listingName" required maxlength="70" placeholder="e.g. Handwoven basket" /><label class="field-label" for="listingCategory">Category</label><select id="listingCategory" required><option value="">Choose a category</option><option>Electronics</option><option>Home &amp; living</option><option>Fashion</option><option>Beauty</option><option>Books &amp; hobbies</option></select><label class="field-label" for="listingPrice">Price (TZS)</label><input id="listingPrice" type="number" min="1000" max="100000000" step="500" required placeholder="25000" /><label class="field-label" for="listingStock">Available quantity</label><input id="listingStock" type="number" min="0" max="100000" step="1" value="10" required /></div><button class="primary-button modal-submit" type="submit">Add listing <span>→</span></button><h3 class="seller-listings-title">Your listings</h3><div id="sellerListings" class="seller-listings"></div></form></dialog>
   <script src="supabase-config.js" defer></script>
   <script src="app.js?v=9b9c46e" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>
