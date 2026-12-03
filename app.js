@@ -1,7 +1,7 @@
 const sampleProducts = [
   { id: 1, name: 'Air Max Pulse trainers', shop: 'Kariakoo Finds', category: 'Fashion', price: 185000, old: 220000, rating: '4.9', reviews: 28, badge: 'POPULAR', image: 'photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80' },
   { id: 2, name: 'Everyday stainless watch', shop: 'Mlimani Style', category: 'Fashion', price: 96000, rating: '4.8', reviews: 16, badge: 'LOCAL PICK', image: 'photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80' },
-  { id: 3, name: 'Stoneware coffee set', shop: 'Nyumbani Home', category: 'Home & living', price: 68000, old: 82000, rating: '5.0', reviews: 12, badge: '−17%', image: 'photo-1514228742587-6b1558f5c6d4?auto=format&fit=crop&w=700&q=80' },
+  { id: 3, name: 'Stoneware coffee set', shop: 'Nyumbani Home', category: 'Home & living', price: 68000, old: 82000, rating: '5.0', reviews: 12, badge: '−17%', image: 'photo-1488667499475-42a530fab02b?auto=format&fit=crop&w=700&q=80' },
   { id: 4, name: 'Wireless headphones', shop: 'Tech Corner TZ', category: 'Electronics', price: 125000, rating: '4.7', reviews: 34, badge: 'BESTSELLER', image: 'photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80' },
   { id: 5, name: 'Handwoven market tote', shop: 'Maua Crafts', category: 'Fashion', price: 42000, rating: '4.9', reviews: 19, badge: 'HANDMADE', image: 'photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=80' },
   { id: 6, name: 'Ceramic table lamp', shop: 'Nyumbani Home', category: 'Home & living', price: 89000, rating: '4.8', reviews: 9, badge: 'NEW', image: 'photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80' },
@@ -13,7 +13,7 @@ const SELLER_LISTING_STORAGE_KEY = 'nadie-demo-listings-v1';
 const VALID_CATEGORIES = new Set(['Electronics', 'Home & living', 'Fashion', 'Beauty', 'Books & hobbies']);
 const CATEGORY_IMAGES = {
   Electronics: 'photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80',
-  'Home & living': 'photo-1514228742587-6b1558f5c6d4?auto=format&fit=crop&w=700&q=80',
+  'Home & living': 'photo-1488667499475-42a530fab02b?auto=format&fit=crop&w=700&q=80',
   Fashion: 'photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=80',
   Beauty: 'photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80',
   'Books & hobbies': 'photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=700&q=80'
