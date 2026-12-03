@@ -65,7 +65,7 @@ function render() {
   );
   grid.innerHTML = filtered.map(p => {
     const previewOnly = Boolean(supabaseClient && !p.sellerId);
-    return `<article class="product-card"><div class="product-image"><img src="${imageUrl(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="product-badge">${escapeHtml(previewOnly ? 'SAMPLE PREVIEW' : p.badge)}</span><button class="heart-button ${favorites.has(String(p.id)) ? 'liked' : ''}" data-fav="${escapeHtml(p.id)}" aria-label="${favorites.has(String(p.id)) ? 'Remove from' : 'Add to'} favourites">${favorites.has(String(p.id)) ? '♥' : '♡'}</button></div><div class="product-info"><div class="seller-name">${escapeHtml(p.shop)}<span class="verified">✓</span></div><h3 class="product-name">${escapeHtml(p.name)}</h3><div class="product-rating"><b>${p.rating === '—' ? '' : `★ ${escapeHtml(p.rating)}`}</b> ${p.reviews ? `&nbsp;(${p.reviews} reviews)` : '<span>New seller listing</span>'}</div><div class="price-row"><div><span class="price">${money(p.price)}</span>${p.old ? `<span class="old-price">${money(p.old)}</span>` : ''}</div><button class="add-button" data-add="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to cart" ${previewOnly ? 'disabled title="Preview item"' : ''}>+</button></div></div></article>`;
+    return `<article class="product-card"><div class="product-image"><img src="${imageUrl(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="product-badge">${escapeHtml(previewOnly ? 'SAMPLE PREVIEW' : p.badge)}</span><button class="heart-button ${favorites.has(String(p.id)) ? 'liked' : ''}" data-fav="${escapeHtml(p.id)}" aria-label="${favorites.has(String(p.id)) ? 'Remove from' : 'Add to'} favourites">${favorites.has(String(p.id)) ? '♥' : '♡'}</button></div><div class="product-info"><div class="seller-name">${escapeHtml(p.shop)}<span class="verified">✓</span></div><h3 class="product-name">${escapeHtml(p.name)}</h3><div class="product-rating"><b>${p.rating === '—' ? '' : `★ ${escapeHtml(p.rating)}`}</b> ${p.reviews ? `&nbsp;(${p.reviews} reviews)` : '<span>New seller listing</span>'}</div><div class="price-row"><div><span class="price">${money(p.price)}</span>${p.old ? `<span class="old-price">${money(p.old)}</span>` : ''}</div><button class="add-button" data-add="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to cart">+</button></div></div></article>`;
   }).join('');
   empty.hidden = filtered.length > 0;
   grid.hidden = filtered.length === 0;
@@ -391,10 +391,6 @@ grid.addEventListener('click', event => {
   if (add) {
     const id = add.dataset.add;
     const product = products.find(item => String(item.id) === id);
-    if (supabaseClient && product && !product.sellerId) {
-      toast('Sample items are previews. Add a shared seller listing to order.');
-      return;
-    }
     if (product?.sellerId && Number(product.stock) <= 0) {
       toast('This seller is out of stock');
       return;
