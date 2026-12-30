@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://daudipeter20091981-commits.github.io/nadie-marketplace/sitemap.xml
