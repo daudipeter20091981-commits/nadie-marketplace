@@ -1,14 +1,14 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#176b54" />
+  <meta name="theme-color" content="#081735" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>NADIE DAR ES MARKETPLACE</title>
-  <meta name="description" content="Dar es Salaam marketplace prototype." />
-  <meta name="application-name" content="NADIE DAR ES MARKETPLACE" />
+  <title>NADIE — Premium Marketplace</title>
+  <meta name="description" content="Discover great finds from local sellers on NADIE, the Dar es Salaam marketplace." />
+  <meta name="application-name" content="NADIE Marketplace" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://daudipeter20091981-commits.github.io/nadie-marketplace/" />
   <meta property="og:type" content="website" />
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=nadie-style-v6" />
   <link rel="stylesheet" href="pwa.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/nadie-192.png" />
@@ -77,7 +77,7 @@
     <section class="products-section" id="products">
       <div class="section-heading"><div><div class="section-kicker">HANDPICKED FOR YOU</div><h2>Find your next <em>favourite.</em></h2></div><a href="#products" class="view-all">View all products <span>→</span></a></div>
       <div class="marketplace-data-status" id="connectionStatus" role="status">Prototype mode · listings and demo orders stay in this browser</div>
-      <div class="filter-row"><div class="chips" id="chips"><button class="chip selected" data-category="All">Everything</button><button class="chip" data-category="Electronics">Electronics</button><button class="chip" data-category="Home & living">Home & living</button><button class="chip" data-category="Fashion">Fashion</button><button class="chip" data-category="Beauty">Beauty</button><button class="chip" data-category="Books & hobbies">Books & hobbies</button></div><button class="sort-button" id="sortBtn">↕ <span>Sort: Featured</span>⌄</button></div>
+      <div class="filter-row"><div class="chips" id="chips"><button class="chip selected" data-category="All"><span class="chip-icon">⌂</span><span>All</span></button><button class="chip" data-category="Electronics"><span class="chip-icon">▰</span><span>Electronics</span></button><button class="chip" data-category="Home & living"><span class="chip-icon">⌂</span><span>Home & living</span></button><button class="chip" data-category="Fashion"><span class="chip-icon">♙</span><span>Fashion</span></button><button class="chip" data-category="Beauty"><span class="chip-icon">◒</span><span>Beauty</span></button><button class="chip" data-category="Books & hobbies"><span class="chip-icon">□</span><span>More</span></button></div><button class="sort-button" id="sortBtn">↕ <span>Sort: Featured</span>⌄</button></div>
       <div class="product-grid" id="productGrid"></div>
       <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3>No products found</h3><p>Try a different search or category.</p><button class="text-button" id="clearFilters">Clear filters</button></div>
       <div class="load-more-wrap"><button class="outline-button" id="loadMore">Explore all products <span>→</span></button></div>
@@ -85,17 +85,125 @@
     <section class="seller-banner" id="seller"><div class="seller-icon">↗</div><div><div class="section-kicker">HAVE SOMETHING TO SELL?</div><h2>Your shop belongs <em>here.</em></h2><p>Meet local buyers and grow your business with NADIE.</p></div><button class="light-button" id="sellerBtn">Start selling <span>→</span></button><div class="banner-orb"></div></section>
     <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">N</span><span>NADIE</span></a><span>Made for Dar es Salaam <b>✳</b></span><span>© 2026 NADIE DAR ES MARKETPLACE</span></footer>
   </main>
+  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
+    <button class="mobile-nav-item active" type="button" data-mobile-target="top"><span>⌂</span><small>Home</small></button>
+    <button class="mobile-nav-item" type="button" data-mobile-category="All"><span>▦</span><small>Categories</small></button>
+    <button class="mobile-nav-item" type="button" id="mobileCartBtn"><span>♧</span><small>Cart</small><b id="mobileCartCount">0</b></button>
+    <button class="mobile-nav-item" type="button" id="mobileAccountBtn"><span>♙</span><small>Profile</small></button>
+  </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <dialog class="modal" id="deliveryModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR LOCATION</div><h2>Where should we deliver?</h2><p>Choose your area in Dar es Salaam to find nearby products and delivery options.</p><label class="field-label" for="areaSelect">Your area</label><select id="areaSelect"><option>Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><button class="primary-button modal-submit" id="saveArea">Save delivery area <span>→</span></button></form></dialog>
+
   <dialog class="modal modal-wide" id="cartModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR BAG</div><h2>Your NADIE cart</h2><div id="cartItems" class="cart-items"></div><div class="cart-summary"><span>Subtotal</span><strong id="cartSubtotal">TZS 0</strong></div><fieldset class="delivery-choice"><legend>How would you like it delivered?</legend><label><input type="radio" name="delivery" value="seller" checked /> Seller delivery <small>Cost confirmed by seller</small></label><label><input type="radio" name="delivery" value="courier" /> NADIE courier <small>We’ll show a delivery quote at checkout</small></label></fieldset><button class="primary-button modal-submit" id="checkoutBtn">Continue to checkout <span>→</span></button></form></dialog>
-  <dialog class="modal modal-wide" id="checkoutModal"><form id="checkoutForm"><button class="modal-close" type="button" data-close="checkoutModal" aria-label="Close">×</button><div class="section-kicker">DEMO CHECKOUT</div><h2>Review your order</h2><div class="demo-notice"><strong>TEST MODE</strong><span>This preview does not take payment or book a courier. Use test details only. Never enter a PIN, OTP, or payment password.</span></div><div class="checkout-layout"><div class="checkout-fields"><h3>Delivery details</h3><label class="field-label" for="customerName">Name</label><input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Test customer" /><label class="field-label" for="customerPhone">Mobile money number (test only)</label><input id="customerPhone" name="customerPhone" inputmode="tel" autocomplete="off" required maxlength="20" placeholder="07XX XXX XXX" /><p class="field-hint">In demo mode, this number stays in the form and is not sent or saved.</p><label class="field-label" for="deliveryArea">Delivery area</label><select id="deliveryArea" required><option value="">Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><label class="field-label" for="deliveryAddress">Street or pickup details</label><input id="deliveryAddress" name="deliveryAddress" autocomplete="off" required maxlength="180" placeholder="Use a test address" /><label class="privacy-consent" id="orderConsentRow" hidden><input id="orderConsent" type="checkbox" /> I agree to send these details to NADIE and the relevant seller(s) to fulfil this order.</label><h3 class="payment-heading">Demo payment method</h3><select id="paymentMethod" required><option value="">Choose a method</option><option>M-Pesa (simulation)</option><option>Tigo Pesa (simulation)</option><option>Airtel Money (simulation)</option><option>HaloPesa (simulation)</option></select><p class="field-hint">No provider is contacted and no money moves.</p></div><aside class="checkout-total"><h3>Order summary</h3><div id="checkoutItems"></div><div class="total-line"><span>Subtotal</span><strong id="checkoutSubtotal"></strong></div><div class="total-line"><span id="deliveryLabel">Delivery</span><strong id="deliveryFee"></strong></div><div class="total-line grand-total"><span>Total</span><strong id="checkoutTotal"></strong></div><button class="primary-button modal-submit" type="submit">Place demo order <span>→</span></button></aside></div></form></dialog>
+
+  <dialog class="modal modal-wide" id="checkoutModal"><form id="checkoutForm"><button class="modal-close" type="button" data-close="checkoutModal" aria-label="Close">×</button><div class="section-kicker">DEMO CHECKOUT</div><h2>Review your order</h2><div class="demo-notice"><strong>TEST MODE</strong><span>This preview does not take payment or book a courier. Use test details only. Never enter a PIN, OTP, or payment password.</span></div><div class="checkout-layout"><div class="checkout-fields"><h3>Delivery details</h3><label class="field-label" for="customerName">Name</label><input id="customerName" name="customerName" autocomplete="name" required maxlength="80" placeholder="Test customer" /><label class="field-label" for="customerPhone">Mobile money number (test only)</label><input id="customerPhone" name="customerPhone" inputmode="tel" autocomplete="off" required maxlength="20" placeholder="07XX XXX XXX" /><p class="field-hint">In demo mode, this number stays in the form and is not sent or saved.</p><label class="field-label" for="deliveryArea">Delivery area</label><select id="deliveryArea" required><option value="">Choose an area</option><option>Ilala</option><option>Kinondoni</option><option>Ubungo</option><option>Temeke</option><option>Kawe</option><option>Mikocheni</option><option>Masaki</option><option>Other area</option></select><label class="field-label" for="deliveryAddress">Street or pickup details</label><input id="deliveryAddress" name="deliveryAddress" autocomplete="off" required maxlength="180" placeholder="Use a test address" /><label class="privacy-consent" id="orderConsentRow" hidden><input id="orderConsent" type="checkbox" /> I agree to send these details to NADIE and the relevant seller(s) to fulfil this order.</label><h3 class="payment-heading">Demo payment method</h3><select id="paymentMethod" required><option value="">Choose a method</option><option>M-Pesa (simulation)</option><option>Tigo Pesa (simulation)</option><option>Airtel Money (simulation)</option><option>HaloPesa (simulation)</option></select><p class="field-hint">No provider is contacted and no money moves.</p></div><aside class="checkout-total"><h3>Order summary</h3><div id="checkoutItems"></div><div class="total-line"><span>Subtotal</span><strong id="checkoutSubtotal"></strong></div><div class="total-line"><span id="deliveryLabel">Delivery</span><strong id="deliveryFee"></strong></div><div class="total-line grand-total"><span>Total</span><strong id="checkoutTotal"></strong></div></aside></div><button class="primary-button modal-submit" type="submit">Place demo order <span>→</span></button></form></dialog>
+
   <dialog class="modal" id="confirmationModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="confirmation-mark">✓</div><div class="section-kicker">DEMO ORDER CREATED</div><h2>Thanks, your preview order is ready.</h2><p id="confirmationDetails"></p><div class="confirmation-reference" id="confirmationReference"></div><p class="field-hint">This is a local simulation only. No payment was taken and no rider was booked.</p><button class="primary-button modal-submit" id="finishOrder">Done <span>→</span></button></form></dialog>
+
   <dialog class="modal" id="accountModal"><div><button class="modal-close" data-close="accountModal" aria-label="Close">×</button><div class="section-kicker">YOUR NADIE ACCOUNT</div><h2>Sign in to NADIE</h2><p id="accountStatus" class="field-hint">Sign in to publish shared listings and view your orders on any device.</p><div id="authUnavailable" class="demo-notice" hidden><strong>SETUP NEEDED</strong><span>Shared accounts are not configured yet. Demo listings and orders remain on this device.</span></div><div id="authSignedOut"><form id="authForm"><label class="field-label" for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" /><button class="primary-button modal-submit" type="submit">Email me a sign-in link <span>→</span></button><p class="field-hint">We’ll send a one-time sign-in link. No password is stored here.</p></form></div><div id="authSignedIn" hidden><p id="signedInEmail" class="field-hint"></p><button class="primary-button modal-submit" id="viewOrdersBtn" type="button">View my orders <span>→</span></button><button class="text-button" id="signOutBtn" type="button">Sign out</button></div><button class="text-button" id="viewLocalOrdersBtn" type="button">View orders saved on this device</button></div></dialog>
+
   <dialog class="modal" id="ordersModal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><div class="section-kicker">YOUR NADIE ACCOUNT</div><h2 id="ordersHeading">Demo order history</h2><div id="orderHistory" class="order-history"></div></form></dialog>
+
   <dialog class="modal modal-wide" id="founderModal"><div><button class="modal-close" data-close="founderModal" aria-label="Close">×</button><div class="section-kicker">FOUNDER ADMIN</div><h2>Marketplace controls</h2><p class="field-hint">These controls work only for the founder account registered in the private database table.</p><button class="primary-button" id="refreshFounderControls" type="button">Load sellers and listings</button><h3 class="seller-listings-title">Seller accounts</h3><div id="founderSellers" class="seller-listings"></div><h3 class="seller-listings-title">Active and hidden listings</h3><div id="founderProducts" class="seller-listings"></div></div></dialog>
-  <dialog class="modal modal-wide" id="sellerModal"><form id="sellerForm"><button class="modal-close" type="button" data-close="sellerModal" aria-label="Close">×</button><div class="section-kicker">SELLER STUDIO</div><h2>Create a listing</h2><div class="demo-notice"><strong>PREVIEW MODE</strong><span>Until Supabase setup is complete, listings stay in this browser. Shared listings require a signed-in seller account.</span></div><div class="checkout-fields"><label class="field-label" for="sellerShop">Shop name</label><input id="sellerShop" required maxlength="60" placeholder="e.g. Kariakoo Crafts" /><label class="field-label" for="listingName">Product name</label><input id="listingName" required maxlength="70" placeholder="e.g. Handwoven basket" /><label class="field-label" for="listingCategory">Category</label><select id="listingCategory" required><option value="">Choose a category</option><option>Electronics</option><option>Home &amp; living</option><option>Fashion</option><option>Beauty</option><option>Books &amp; hobbies</option></select><label class="field-label" for="listingPrice">Price (TZS)</label><input id="listingPrice" type="number" min="1000" max="100000000" step="500" required placeholder="25000" /><label class="field-label" for="listingStock">Available quantity</label><input id="listingStock" type="number" min="0" max="100000" step="1" value="10" required /></div><button class="primary-button modal-submit" type="submit">Add listing <span>→</span></button><h3 class="seller-listings-title">Your listings</h3><div id="sellerListings" class="seller-listings"></div></form></dialog>
+
+  <dialog class="modal modal-wide seller-studio" id="sellerModal">
+    <div class="seller-studio-shell">
+      <button class="modal-close" type="button" data-close="sellerModal" aria-label="Close">×</button>
+      <aside class="studio-sidebar">
+        <div class="studio-brand"><span class="brand-mark">N</span><span><strong>Seller Studio</strong><small>Marketplace</small></span></div>
+        <nav class="studio-nav" aria-label="Seller studio">
+          <button type="button" class="studio-nav-item active" data-studio-tab="overview"><span>⌂</span> Overview</button>
+          <button type="button" class="studio-nav-item" data-studio-tab="listings"><span>▦</span> Listings <b id="studioListingCount">0</b></button>
+          <button type="button" class="studio-nav-item" data-studio-tab="orders"><span>♧</span> Orders</button>
+          <button type="button" class="studio-nav-item" data-studio-tab="insights"><span>↗</span> Insights</button>
+        </nav>
+        <div class="studio-shop"><span class="studio-shop-mark">S</span><span><strong id="studioShopName">Your shop</strong><small><i></i> Seller account</small></span></div>
+      </aside>
+      <main class="studio-main">
+        <header class="studio-header">
+          <div><div class="section-kicker">SELLER WORKSPACE</div><h2 id="studioTitle">Good morning</h2></div>
+          <button type="button" class="studio-add-button" data-studio-tab="publish">+ Add listing</button>
+        </header>
+        <div class="demo-notice" id="sellerNotice"><strong>PREVIEW MODE</strong><span>Listings stay in this browser until Supabase setup is complete.</span></div>
+        <section class="studio-panel active" data-studio-panel="overview">
+          <div class="studio-metrics">
+            <article><span>Products</span><strong id="studioProductMetric">0</strong><small><b>↗ 12%</b> this month</small></article>
+            <article><span>Store views</span><strong>1,284</strong><small><b>↗ 8%</b> this month</small></article>
+            <article><span>Orders</span><strong id="studioOrderMetric">0</strong><small><b>Ready to grow</b></small></article>
+            <article><span>Low stock</span><strong id="studioLowStockMetric">0</strong><small><b class="amber">Needs attention</b></small></article>
+          </div>
+          <div class="studio-grid">
+            <article class="studio-card sales-card"><div class="studio-card-head"><div><span>Sales overview</span><strong>Recent activity</strong></div><select aria-label="Sales period"><option>Last 7 days</option><option>Last 30 days</option></select></div><div class="studio-chart"><div class="chart-line"></div><span style="height:35%"></span><span style="height:48%"></span><span style="height:42%"></span><span style="height:67%"></span><span style="height:56%"></span><span style="height:78%"></span><span style="height:91%"></span></div><div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></article>
+            <article class="studio-card action-card"><span class="action-icon">＋</span><strong>Create a new listing</strong><p>Add products and make them available to local buyers.</p><button type="button" class="text-button" data-studio-tab="publish">Start listing <span>→</span></button></article>
+          </div>
+          <div class="studio-card recent-card"><div class="studio-card-head"><div><span>Recent listings</span><strong>Your active catalogue</strong></div><button type="button" class="text-button" data-studio-tab="listings">View all</button></div><div id="sellerListings" class="seller-listings studio-listings"></div></div>
+        </section>
+        <section class="studio-panel" data-studio-panel="listings">
+          <div class="studio-card listings-card"><div class="studio-card-head"><div><span>Catalogue</span><strong>All listings</strong></div><button type="button" class="studio-add-button compact" data-studio-tab="publish">+ Add listing</button></div><div id="sellerListingsAll" class="seller-listings studio-listings"></div></div>
+        </section>
+        <section class="studio-panel" data-studio-panel="orders">
+          <div class="studio-card orders-card"><span class="section-kicker">ORDERS</span><h3>No new orders yet</h3><p>When buyers place an order, it will appear here with delivery details and status.</p></div>
+        </section>
+        <section class="studio-panel" data-studio-panel="insights">
+          <div class="studio-card orders-card"><span class="section-kicker">INSIGHTS</span><h3>Your store is warming up</h3><p>Add clear photos and complete product details to help more Dar es Salaam buyers discover your shop.</p></div>
+        </section>
+        <section class="studio-panel" data-studio-panel="publish">
+          <form id="sellerForm" class="publish-layout">
+            <div class="studio-card publish-form">
+              <div class="studio-card-head"><div><span>New product</span><strong>Listing details</strong></div></div>
+              <div class="checkout-fields">
+                <label class="field-label" for="sellerShop">Shop name</label>
+                <input id="sellerShop" required maxlength="60" placeholder="e.g. Kariakoo Crafts" />
+
+                <label class="field-label" for="listingName">Product name</label>
+                <input id="listingName" required maxlength="70" placeholder="e.g. Handwoven basket" />
+
+                <label class="field-label" for="listingCategory">Category</label>
+                <select id="listingCategory" required>
+                  <option value="">Choose a category</option>
+                  <option>Electronics</option>
+                  <option>Home &amp; living</option>
+                  <option>Fashion</option>
+                  <option>Beauty</option>
+                  <option>Books &amp; hobbies</option>
+                </select>
+
+                <label class="field-label" for="listingImage">Product photo (JPG, PNG or WebP · max 5 MB)</label>
+                <input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" />
+
+                <label class="field-label" for="listingVideo">Product advertising video (MP4 or WebM)</label>
+                <input id="listingVideo" type="file" accept="video/mp4,video/webm" />
+                <p class="field-hint">Add a short video to showcase your product. Video upload will be connected in the next development step.</p>
+
+                <div class="publish-fields-row">
+                  <div>
+                    <label class="field-label" for="listingPrice">Price (TZS)</label>
+                    <input id="listingPrice" type="number" min="1000" max="100000000" step="500" required placeholder="25000" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="listingStock">Available quantity</label>
+                    <input id="listingStock" type="number" min="0" max="100000" step="1" value="10" required />
+                  </div>
+                </div>
+              </div>
+              <button class="primary-button modal-submit" type="submit">Publish listing <span>→</span></button>
+            </div>
+            <aside class="studio-card listing-preview">
+              <span>LISTING PREVIEW</span>
+              <div class="preview-image" id="listingPreviewImage">⌂</div>
+              <small id="listingPreviewCategory">Category</small>
+              <strong id="listingPreviewName">Your product name</strong>
+              <div><b id="listingPreviewPrice">TZS 0</b><span id="listingPreviewStock">10 in stock</span></div>
+            </aside>
+          </form>
+        </section>
+      </main>
+    </div>
+  </dialog>
+
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=9b9c46e" defer></script>
+  <script src="app.js?v=nadie-marketplace-v6" defer></script>
   <script src="pwa.js" defer></script>
 </body>
 </html>

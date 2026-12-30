@@ -27,7 +27,7 @@ function readSellerListings() {
       typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 70 &&
       typeof item.shop === 'string' && item.shop.trim().length > 0 && item.shop.length <= 50 &&
       VALID_CATEGORIES.has(item.category) && Number.isInteger(item.price) && item.price >= 1000 && item.price <= 100000000)
-      .map(item => ({ ...item, image: CATEGORY_IMAGES[item.category], badge: 'DEMO LISTING', rating: '—', reviews: 0 }));
+      .map(item => ({ ...item, image: item.image || CATEGORY_IMAGES[item.category], badge: 'DEMO LISTING', rating: '—', reviews: 0 }));
   } catch {
     return [];
   }
@@ -55,7 +55,20 @@ const grid = document.querySelector('#productGrid');
 const empty = document.querySelector('#emptyState');
 const count = document.querySelector('#cartCount');
 const money = n => 'TZS ' + Number(n).toLocaleString('en-US');
-const imageUrl = id => `https://images.unsplash.com/${id}`;
+const imageUrl = id => /^(https?:\/\/|data:image\/)/i.test(String(id || '')) ? String(id) : `https://images.unsplash.com/${id}`;
+const PRODUCT_IMAGE_BUCKET = 'product-images';
+const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
+let selectedProductImage = null;
+let selectedProductImageDataUrl = null;
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read the selected image.'));
+    reader.readAsDataURL(file);
+  });
+}
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 function render() {
@@ -90,6 +103,8 @@ function subtotal() {
 function updateCart() {
   count.textContent = cartQuantity();
   count.setAttribute('aria-label', `${cartQuantity()} items in cart`);
+  const mobileCount = document.querySelector('#mobileCartCount');
+  if (mobileCount) mobileCount.textContent = cartQuantity();
 }
 
 let toastTimer;
@@ -119,6 +134,7 @@ function updateAccountView() {
   document.querySelector('#ordersHeading').textContent = supabaseClient && signedIn ? 'Your order history' : 'Demo order history';
   document.querySelector('#orderConsentRow').hidden = !supabaseClient;
   document.querySelector('#orderConsent').required = Boolean(supabaseClient);
+  document.querySelector('#paymentMethod').required = !supabaseClient;
   document.querySelector('#checkoutModal .section-kicker').textContent = supabaseClient ? 'ORDER REQUEST' : 'DEMO CHECKOUT';
   document.querySelector('#checkoutForm button[type="submit"]').innerHTML = supabaseClient
     ? 'Place order request <span>→</span>'
@@ -137,6 +153,7 @@ function updateAccountView() {
   document.querySelector('#confirmationModal .field-hint').textContent = supabaseClient
     ? 'This order is awaiting payment. No payment was taken and no rider was booked.'
     : 'This is a local simulation only. No payment was taken and no rider was booked.';
+  updateOrderSubmitState();
 }
 
 function setConnectionStatus(message) {
@@ -474,6 +491,13 @@ function updateCheckoutSummary() {
   document.querySelector('#checkoutTotal').textContent = money(itemsTotal + fee) + (isCourier ? '' : ' + seller delivery');
 }
 
+function updateOrderSubmitState() {
+  const form = document.querySelector('#checkoutForm');
+  const consent = document.querySelector('#orderConsent');
+  form.querySelector('button[type="submit"]').disabled =
+    !form.checkValidity() || !cartQuantity() || (supabaseClient && !consent.checked);
+}
+
 document.querySelector('#checkoutBtn').addEventListener('click', event => {
   event.preventDefault();
   if (!cartQuantity()) {
@@ -490,11 +514,14 @@ document.querySelector('#checkoutBtn').addEventListener('click', event => {
   document.querySelector('#checkoutForm').reset();
   document.querySelector('#deliveryArea').value = document.querySelector('#areaSelect').value === 'Choose an area' ? '' : document.querySelector('#areaSelect').value;
   updateCheckoutSummary();
+  updateOrderSubmitState();
   document.querySelector('#checkoutModal').showModal();
 });
 
 document.querySelectorAll('input[name="delivery"]').forEach(input => input.addEventListener('change', updateCheckoutSummary));
 document.querySelector('#deliveryArea').addEventListener('change', updateCheckoutSummary);
+document.querySelector('#checkoutForm').addEventListener('input', updateOrderSubmitState);
+document.querySelector('#checkoutForm').addEventListener('change', updateOrderSubmitState);
 
 function readOrders() {
   try {
@@ -576,7 +603,6 @@ document.querySelector('#checkoutForm').addEventListener('submit', async event =
     document.querySelector('#confirmationDetails').textContent = `Order request saved as unpaid. Estimated total ${money(sharedOrder.total)}. ${delivery === 'courier' ? `Courier fee estimate: ${money(Number(data.delivery_fee_tzs))} for ${area}.` : 'Seller delivery cost will be confirmed separately.'} No payment was taken.`;
     document.querySelector('#confirmationReference').textContent = sharedOrder.reference;
     document.querySelector('#confirmationModal').showModal();
-    await loadSharedProducts();
     await loadCloudOrders();
     return;
   }
@@ -619,9 +645,49 @@ function saveSellerListings() {
 }
 
 function renderSellerListings() {
-  const target = document.querySelector('#sellerListings');
-  target.innerHTML = sellerListings.length ? sellerListings.map(item => `<div class="seller-listing"><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.shop)} · ${money(item.price)}</small></span><button class="text-button" data-remove-listing="${escapeHtml(item.id)}" type="button">Remove</button></div>`).join('') : '<div class="cart-empty">No sample listings yet. Add one above to see it in the marketplace.</div>';
+  const html = sellerListings.length ? sellerListings.map(item => `<div class="studio-listing" data-listing-row="${escapeHtml(item.id)}"><div class="studio-listing-thumb"><img src="${imageUrl(item.image)}" alt=""></div><div class="studio-listing-name"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.shop)} · ${money(item.price)}</small></div><span class="studio-listing-status">${Number(item.stock) === 0 ? 'Out of stock' : 'Active'}</span><span class="studio-listing-stock">${Number(item.stock) || 0} in stock</span><button class="text-button" data-remove-listing="${escapeHtml(item.id)}" type="button">Remove</button></div>`).join('') : '<div class="cart-empty">No listings yet. Add your first product to get started.</div>';
+  const recent = document.querySelector('#sellerListings');
+  const all = document.querySelector('#sellerListingsAll');
+  if (recent) recent.innerHTML = html;
+  if (all) all.innerHTML = html;
+  document.querySelector('#studioListingCount').textContent = sellerListings.length;
+  document.querySelector('#studioProductMetric').textContent = sellerListings.length;
+  document.querySelector('#studioLowStockMetric').textContent = sellerListings.filter(item => Number(item.stock) <= 3).length;
+  document.querySelector('#studioOrderMetric').textContent = readOrders().length;
 }
+
+function openStudioTab(tabName) {
+  document.querySelectorAll('[data-studio-tab]').forEach(button => {
+    if (button.classList.contains('studio-nav-item')) button.classList.toggle('active', button.dataset.studioTab === tabName);
+  });
+  document.querySelectorAll('[data-studio-panel]').forEach(panel => panel.classList.toggle('active', panel.dataset.studioPanel === tabName));
+  if (tabName === 'publish') document.querySelector('#studioTitle').textContent = 'Add a product';
+  else if (tabName === 'listings') document.querySelector('#studioTitle').textContent = 'Your listings';
+  else if (tabName === 'orders') document.querySelector('#studioTitle').textContent = 'Orders';
+  else if (tabName === 'insights') document.querySelector('#studioTitle').textContent = 'Store insights';
+  else document.querySelector('#studioTitle').textContent = 'Good morning';
+}
+
+document.querySelectorAll('[data-studio-tab]').forEach(button => {
+  button.addEventListener('click', () => openStudioTab(button.dataset.studioTab));
+});
+
+function updateListingPreview() {
+  const name = document.querySelector('#listingName').value.trim();
+  const category = document.querySelector('#listingCategory').value;
+  const price = Number(document.querySelector('#listingPrice').value);
+  const stock = Number(document.querySelector('#listingStock').value);
+  document.querySelector('#listingPreviewName').textContent = name || 'Your product name';
+  document.querySelector('#listingPreviewCategory').textContent = category || 'Category';
+  document.querySelector('#listingPreviewPrice').textContent = price ? money(price) : 'TZS 0';
+  document.querySelector('#listingPreviewStock').textContent = `${Number.isFinite(stock) ? stock : 0} in stock`;
+  document.querySelector('#listingPreviewImage').textContent = category === 'Electronics' ? '▰' : category === 'Fashion' ? '♙' : '⌂';
+}
+
+['listingName', 'listingCategory', 'listingPrice', 'listingStock'].forEach(id => {
+  document.querySelector(`#${id}`).addEventListener('input', updateListingPreview);
+  document.querySelector(`#${id}`).addEventListener('change', updateListingPreview);
+});
 
 document.querySelector('#sellerBtn').addEventListener('click', () => {
   if (supabaseClient && !currentUser) {
@@ -629,14 +695,50 @@ document.querySelector('#sellerBtn').addEventListener('click', () => {
     toast('Sign in to create a shared seller listing');
     return;
   }
-  const sellerNotice = document.querySelector('#sellerModal .demo-notice');
+  const sellerNotice = document.querySelector('#sellerNotice');
   sellerNotice.querySelector('strong').textContent = supabaseClient ? 'SHARED MARKETPLACE' : 'LOCAL PREVIEW';
   sellerNotice.querySelector('span').textContent = supabaseClient
     ? 'Listings will be shared publicly and linked to your signed-in seller account.'
     : 'Listings are saved only in this browser. No shared account or seller database is connected yet.';
   renderSellerListings();
+  openStudioTab('overview');
   document.querySelector('#sellerModal').showModal();
 });
+
+const listingImageInput = document.querySelector('#listingImage');
+const listingPreviewImage = document.querySelector('#listingPreviewImage');
+if (listingImageInput) {
+  listingImageInput.addEventListener('change', async () => {
+    const file = listingImageInput.files?.[0] || null;
+    selectedProductImage = null;
+    selectedProductImageDataUrl = null;
+    if (!file) {
+      listingPreviewImage.textContent = '⌂';
+      listingPreviewImage.style.backgroundImage = '';
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      listingImageInput.value = '';
+      toast('Choose a JPG, PNG or WebP image');
+      return;
+    }
+    if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
+      listingImageInput.value = '';
+      toast('Choose an image smaller than 5 MB');
+      return;
+    }
+    try {
+      selectedProductImage = file;
+      selectedProductImageDataUrl = await readFileAsDataUrl(file);
+      listingPreviewImage.textContent = '';
+      listingPreviewImage.style.backgroundImage = `url("${selectedProductImageDataUrl}")`;
+      listingPreviewImage.style.backgroundSize = 'cover';
+      listingPreviewImage.style.backgroundPosition = 'center';
+    } catch (error) {
+      toast(error.message || 'Could not preview that image');
+    }
+  });
+}
 
 document.querySelector('#sellerForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -662,13 +764,27 @@ document.querySelector('#sellerForm').addEventListener('submit', async event => 
       toast('Could not save the seller profile. Check the Supabase migration.');
       return;
     }
+    let imageKey = CATEGORY_IMAGES[category];
+    if (selectedProductImage) {
+      const extension = selectedProductImage.type === 'image/png' ? 'png' : selectedProductImage.type === 'image/webp' ? 'webp' : 'jpg';
+      const objectPath = `${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).upload(objectPath, selectedProductImage, {
+        cacheControl: '3600', upsert: false, contentType: selectedProductImage.type
+      });
+      if (uploadError) {
+        toast('Photo upload failed. Check the product-images bucket and its storage policies.');
+        return;
+      }
+      const { data: publicImage } = supabaseClient.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(objectPath);
+      imageKey = publicImage.publicUrl;
+    }
     const { data, error } = await supabaseClient.from('marketplace_products').insert({
       seller_id: currentUser.id,
       shop_name: shop,
       name,
       category,
       price_tzs: price,
-      image_key: CATEGORY_IMAGES[category],
+      image_key: imageKey,
       stock_quantity: stock
     }).select('id,seller_id,name,shop_name,category,price_tzs,stock_quantity,image_key,status').single();
     if (error) {
@@ -682,8 +798,14 @@ document.querySelector('#sellerForm').addEventListener('submit', async event => 
     render();
     renderSellerListings();
     form.reset();
+    selectedProductImage = null; selectedProductImageDataUrl = null;
+    if (listingPreviewImage) { listingPreviewImage.textContent = '⌂'; listingPreviewImage.style.backgroundImage = ''; }
     setConnectionStatus('Shared marketplace connected · listing published');
     toast('Listing shared with the marketplace');
+    return;
+  }
+  if (selectedProductImage && selectedProductImage.size > 1200 * 1024) {
+    toast('For local preview, choose an image under 1.2 MB. Shared uploads support up to 5 MB.');
     return;
   }
   const listing = {
@@ -693,7 +815,7 @@ document.querySelector('#sellerForm').addEventListener('submit', async event => 
     category,
     price,
     stock,
-    image: CATEGORY_IMAGES[category],
+    image: selectedProductImageDataUrl || CATEGORY_IMAGES[category],
     badge: 'DEMO LISTING',
     rating: '—',
     reviews: 0
@@ -704,6 +826,8 @@ document.querySelector('#sellerForm').addEventListener('submit', async event => 
   render();
   renderSellerListings();
   form.reset();
+  selectedProductImage = null; selectedProductImageDataUrl = null;
+  if (listingPreviewImage) { listingPreviewImage.textContent = '⌂'; listingPreviewImage.style.backgroundImage = ''; }
   toast('Sample listing added to the marketplace');
 });
 
@@ -741,6 +865,21 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     document.querySelector('#search').focus();
   }
+});
+
+document.querySelector('#mobileCartBtn')?.addEventListener('click', () => {
+  document.querySelector('#cartBtn')?.click();
+});
+document.querySelector('#mobileAccountBtn')?.addEventListener('click', () => {
+  document.querySelector('#accountBtn')?.click();
+});
+document.querySelector('[data-mobile-target="top"]')?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.querySelector('[data-mobile-category="All"]')?.addEventListener('click', () => {
+  selectedCategory = 'All';
+  render();
+  document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' });
 });
 
 render();

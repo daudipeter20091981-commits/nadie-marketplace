@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "NADIE Dar es Marketplace",
+  "name": "NADIE DAR ES MARKETPLACE",
   "short_name": "NADIE",
   "description": "Shop local products from sellers across Dar es Salaam.",
   "start_url": "./",
@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#f7f6f0",
-  "theme_color": "#176b54",
+  "background_color": "#f6f7fa",
+  "theme_color": "#081735",
   "categories": ["shopping"],
   "icons": [
     {

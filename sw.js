@@ -1,10 +1,10 @@
-const CACHE_NAME = 'nadie-app-shell-v1';
+const CACHE_NAME = 'nadie-marketplace-shell-v6';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=nadie-style-v6',
   './pwa.css',
-  './app.js?v=9b9c46e',
+  './app.js?v=nadie-marketplace-v6',
   './pwa.js',
   './supabase-config.js',
   './manifest.webmanifest',
@@ -23,7 +23,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('nadie-app-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => (key.startsWith('nadie-app-shell-') || key.startsWith('nadie-marketplace-shell-')) && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

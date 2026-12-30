@@ -1,4 +1,4 @@
-# NADIE DAR ES MARKETPLACE
+# NADIE-MARKETPLACE
 
 Responsive marketplace prototype for Dar es Salaam. The storefront includes sample products, search, category filters, cart, seller listings, checkout and order history. With the Supabase setup below, accounts, shared seller listings and unpaid order requests use the NADIE AI project.
 
@@ -31,7 +31,7 @@ The `public` schema and the four marketplace tables are exposed to the Data API;
 
 ## Run and check locally
 
-This is a static site: open `index.html` or serve this folder with a local web server. The GitHub Pages workflow deploys the root directory on pushes to `main`. Check JavaScript syntax with `node --check app.js`. The repository has no package-based automated test suite.
+This is a static site. Run `npm install` once to install dependencies, then `npm run dev` to start the local Vite preview, or open `index.html` directly. The GitHub Pages workflow deploys the root directory on pushes to `main`. Check JavaScript syntax with `npm run check`. The repository has no package-based automated test suite.
 
 ## Local preview mode
 
